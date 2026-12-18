@@ -1,0 +1,18 @@
+apply_preset:
+  name: Apply preset
+  description: Apply a preset to a specific MidnightBeam configuration entry.
+  fields:
+    entry_id:
+      name: Configuration entry ID
+      required: true
+      selector:
+        text:
+    preset:
+      name: Preset
+      required: true
+      selector:
+        select:
+          options:
+            - day
+            - evening
+            - night
