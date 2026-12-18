@@ -4,7 +4,7 @@
 
 The user requested implementation after the audit. A local prototype now has manual configuration, reauthentication, an async REST client, a shared polling coordinator, three numbers and a filter switch per config entry, a bundled card with device selector and per-entry preset action, and redacted diagnostics. It is not production-ready and has not been loaded into Home Assistant.
 
-The original MidnightBeam icon and its upstream MIT license are prepared locally in the integration's brand directory for a future update. The Home Assistant UI appearance has not been tested, and this change is not yet published.
+The original MidnightBeam icon and its upstream MIT license are included in the integration's brand directory. Its appearance in Home Assistant has not been verified.
 
 ## Initial real-device feedback
 
@@ -13,7 +13,7 @@ The original MidnightBeam icon and its upstream MIT license are prepared locally
 - After refreshing the browser, the MidnightBeam card appeared in the card picker. Card device selection, controls and presets have not yet been confirmed by the user.
 - Multi-TV isolation, reconnection, HACS update behavior and real-device automated scenarios are not yet verified.
 
-## Pairing development (local, unpublished)
+## Pairing development
 
 - Added a four-digit PIN exchange, manual host fallback, mDNS discovery registration and clear PIN/closed/locked errors. The PIN is sent once per user submission and never retried automatically.
 - Added a configuration flow that accepts a QR link scanned externally and extracts host, port and key without storing the link itself. The card editor also offers camera-based QR scanning for administrators in secure contexts with BarcodeDetector support; unsupported browsers use the external scan and paste flow. The scanned link is sent transiently to the server config flow and is not stored in card configuration.

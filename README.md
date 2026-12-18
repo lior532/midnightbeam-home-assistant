@@ -18,7 +18,7 @@ The API and controls operate locally. Do not put pairing keys in dashboard confi
 
 The prototype identifies devices by host and port, so a changed address or two different hostnames for the same TV can result in duplicate entries. Reconfiguration is not implemented. No supported application or Home Assistant versions have been established by testing.
 
-### Pairing (unreleased development version)
+### Pairing
 
 Open **Phone remote → Pair a phone** on the TV. MidnightBeam can be suggested via mDNS under Devices & Services; select the discovered device and enter its four-digit code. Alternatively choose manual PIN pairing or paste the link obtained by scanning the TV's QR code. Do not share the link: it includes the pairing key.
 
