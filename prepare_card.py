@@ -28,6 +28,36 @@ src = src.replace('set hass(hass){ this._hass=hass; if(this.shadowRoot && this.c
     finally{this._resolving=false;}
   }''')
 src = src.replace('await this.command("rest_command","midnightbeam_set",{payload:{on:true,...presets[button.dataset.preset]}});\n      await this.command("homeassistant","update_entity",{entity_id:this.config.sensor});', 'await this.command("midnightbeam","apply_preset",{entry_id:this.config.entry_id,preset:button.dataset.preset});')
+src = src.replace('  render(){\n    const rows = [', '''  t(key){
+    const text={
+      en:{title:"TV Brightness",brightness:"Screen brightness",warm:"Warm filter",temperature:"Color temperature",caption:"Illustration of the filter effect",power:"Toggle filter",day:"Day",evening:"Evening",night:"Night",error:"Error sending command: "},
+      he:{title:"בהירות הטלוויזיה",brightness:"בהירות המסך",warm:"גוון חם",temperature:"טמפרטורת צבע",caption:"המחשה של השפעת הפילטר",power:"הפעלת פילטר",day:"יום",evening:"ערב",night:"לילה",error:"שגיאה בשליחת הפקודה: "}
+    };
+    return text[this._locale || "en"][key];
+  }
+  render(){
+    const rows = [''')
+src = src.replace('set hass(hass){ this._hass=hass; if(this.shadowRoot && this.config) { this.resolveDevice(); this.sync(); } }', '''set hass(hass){
+    const locale=(hass.language||"en").toLowerCase().startsWith("he")?"he":"en";
+    const changed=this._locale!==locale; this._locale=locale; this._hass=hass;
+    if(this.shadowRoot && this.config) { if(changed)this.render(); this.resolveDevice(); this.sync(); }
+  }''')
+for old, new in (
+    ('"בהירות המסך"', 'this.t("brightness")'),
+    ('"גוון חם"', 'this.t("warm")'),
+    ('"טמפרטורת צבע"', 'this.t("temperature")'),
+    ('<ha-card dir="rtl">', '<ha-card dir="${this._locale === "he" ? "rtl" : "ltr"}">'),
+    ('</ha-icon>בהירות הטלוויזיה</div>', '</ha-icon>${this.t("title")}</div>'),
+    ('aria-label="הפעלת פילטר"', 'aria-label="${this.t("power")}"'),
+    ('>המחשה של השפעת הפילטר</div>', '>${this.t("caption")}</div>'),
+    ('>יום</button>', '>${this.t("day")}</button>'),
+    ('>ערב</button>', '>${this.t("evening")}</button>'),
+    ('>לילה</button>', '>${this.t("night")}</button>'),
+    ('"שגיאה בשליחת הפקודה: "+', 'this.t("error")+'),
+):
+    assert old in src, old
+    src = src.replace(old, new)
+src = src.replace('he:{title:"בהירות הטלוויזיה",brightness:this.t("brightness"),warm:this.t("warm"),temperature:this.t("temperature")', 'he:{title:"בהירות הטלוויזיה",brightness:"בהירות המסך",warm:"גוון חם",temperature:"טמפרטורת צבע"')
 src += '''
 class MidnightBeamCardEditor extends HTMLElement {
   setConfig(config){ this._config={...config}; this.render(); }

@@ -20,7 +20,7 @@ async def async_setup(hass, config):
     ])
     hass.data.setdefault(DOMAIN, {})["scan_sessions"] = ScanSessions()
     hass.http.register_view(MidnightBeamScanView())
-    add_extra_js_url(hass, "/midnightbeam/card.js?v=0.2.2")
+    add_extra_js_url(hass, "/midnightbeam/card.js?v=0.2.3")
 
     async def apply_preset(call):
         entry = hass.config_entries.async_get_entry(call.data["entry_id"])

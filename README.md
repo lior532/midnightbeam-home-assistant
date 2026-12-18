@@ -10,7 +10,7 @@ Special thanks to MadeinTaly for developing and maintaining the original Midnigh
 
 ## Card preview
 
-The screenshot and animation show the card in a local demonstration with simulated values and placeholder icons. The current card interface shown here is in Hebrew; the screen preview is an illustration, not a live TV picture.
+The screenshot and animation show the card in a local demonstration with simulated values and placeholder icons. The screen preview is an illustration, not a live TV picture.
 
 ![MidnightBeam card screenshot in a local demonstration](docs/images/card-demo.png)
 

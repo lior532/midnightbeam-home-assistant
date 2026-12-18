@@ -10,7 +10,11 @@ class MidnightBeamCard extends HTMLElement {
     if (this._hass) this.sync();
   }
   getCardSize(){ return 7; }
-  set hass(hass){ this._hass=hass; if(this.shadowRoot && this.config) { this.resolveDevice(); this.sync(); } }
+  set hass(hass){
+    const locale=(hass.language||"en").toLowerCase().startsWith("he")?"he":"en";
+    const changed=this._locale!==locale; this._locale=locale; this._hass=hass;
+    if(this.shadowRoot && this.config) { if(changed)this.render(); this.resolveDevice(); this.sync(); }
+  }
   async resolveDevice(){
     const id=this.config.device_id;
     if(!id || this._resolvedDevice===id || this._resolving) return;
@@ -27,11 +31,18 @@ class MidnightBeamCard extends HTMLElement {
     } catch(e){this.shadowRoot.querySelector(".status").textContent="Select a MidnightBeam device in card settings.";}
     finally{this._resolving=false;}
   }
+  t(key){
+    const text={
+      en:{title:"TV Brightness",brightness:"Screen brightness",warm:"Warm filter",temperature:"Color temperature",caption:"Illustration of the filter effect",power:"Toggle filter",day:"Day",evening:"Evening",night:"Night",error:"Error sending command: "},
+      he:{title:"בהירות הטלוויזיה",brightness:"בהירות המסך",warm:"גוון חם",temperature:"טמפרטורת צבע",caption:"המחשה של השפעת הפילטר",power:"הפעלת פילטר",day:"יום",evening:"ערב",night:"לילה",error:"שגיאה בשליחת הפקודה: "}
+    };
+    return text[this._locale || "en"][key];
+  }
   render(){
     const rows = [
-      ["brightness","בהירות המסך","mdi:brightness-6",5,100,1,"%"],
-      ["warm","גוון חם","mdi:weather-sunset",0,100,1,"%"],
-      ["temperature","טמפרטורת צבע","mdi:thermometer",1000,6500,100,"K"]
+      ["brightness",this.t("brightness"),"mdi:brightness-6",5,100,1,"%"],
+      ["warm",this.t("warm"),"mdi:weather-sunset",0,100,1,"%"],
+      ["temperature",this.t("temperature"),"mdi:thermometer",1000,6500,100,"K"]
     ];
     this.shadowRoot.innerHTML = `
       <style>
@@ -58,15 +69,15 @@ class MidnightBeamCard extends HTMLElement {
         .preset:hover{background:var(--secondary-background-color)}ha-icon{--mdc-icon-size:21px}
         .status{font-size:12px;color:var(--error-color,#db4437);margin-top:9px;min-height:1em}
       </style>
-      <ha-card dir="rtl">
-        <div class="head"><div class="heading"><ha-icon icon="mdi:television"></ha-icon>בהירות הטלוויזיה</div><button id="power" class="power" aria-label="הפעלת פילטר" aria-pressed="false"><ha-icon icon="mdi:power"></ha-icon></button></div>
+      <ha-card dir="${this._locale === "he" ? "rtl" : "ltr"}">
+        <div class="head"><div class="heading"><ha-icon icon="mdi:television"></ha-icon>${this.t("title")}</div><button id="power" class="power" aria-label="${this.t("power")}" aria-pressed="false"><ha-icon icon="mdi:power"></ha-icon></button></div>
         <div class="tv-wrap"><div class="tv" aria-hidden="true"><div class="sun"></div><div class="mountain"></div><div class="snow"></div><div class="field"></div><div class="filter"></div><div class="dim"></div></div><div class="stand"></div></div>
-        <div class="caption">המחשה של השפעת הפילטר</div>
+        <div class="caption">${this.t("caption")}</div>
         ${rows.map(([key,title,icon,min,max,step,unit])=>`<div class="control"><label class="label" for="${key}"><span><ha-icon icon="${icon}"></ha-icon>${title}</span><output id="${key}-value">—</output></label><input id="${key}" type="range" min="${min}" max="${max}" step="${step}" data-unit="${unit}" aria-label="${title}"></div>`).join("")}
         <div class="presets">
-          <button class="preset" data-preset="day"><ha-icon icon="mdi:white-balance-sunny"></ha-icon>יום</button>
-          <button class="preset" data-preset="evening"><ha-icon icon="mdi:weather-sunset"></ha-icon>ערב</button>
-          <button class="preset" data-preset="night"><ha-icon icon="mdi:weather-night"></ha-icon>לילה</button>
+          <button class="preset" data-preset="day"><ha-icon icon="mdi:white-balance-sunny"></ha-icon>${this.t("day")}</button>
+          <button class="preset" data-preset="evening"><ha-icon icon="mdi:weather-sunset"></ha-icon>${this.t("evening")}</button>
+          <button class="preset" data-preset="night"><ha-icon icon="mdi:weather-night"></ha-icon>${this.t("night")}</button>
         </div>
         <div class="status" role="status"></div>
       </ha-card>`;
@@ -119,7 +130,7 @@ class MidnightBeamCard extends HTMLElement {
   async command(domain,service,data){
     const status=this.shadowRoot.querySelector(".status");
     try{await this._hass.callService(domain,service,data);status.textContent="";}
-    catch(err){status.textContent="שגיאה בשליחת הפקודה: "+(err.message||err);}
+    catch(err){status.textContent=this.t("error")+(err.message||err);}
   }
 }
 if(!customElements.get("midnightbeam-card")) customElements.define("midnightbeam-card",MidnightBeamCard);
