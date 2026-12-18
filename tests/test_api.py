@@ -23,6 +23,8 @@ class Session:
     def request(self, method, url, **kwargs):
         self.calls.append((method, str(url), kwargs))
         return Response(self.status, self.data)
+    def post(self, url, **kwargs):
+        return self.request("POST", url, **kwargs)
 
 
 class ApiTests(unittest.IsolatedAsyncioTestCase):
@@ -53,3 +55,18 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_redirect_is_rejected(self):
         with self.assertRaises(api.MidnightBeamError):
             await api.MidnightBeamAPI(Session(302), "tv.example.invalid", 8765, "key").state()
+
+    async def test_pin_exchange(self):
+        session = Session(data={"k": "example-key"})
+        client = api.MidnightBeamAPI(session, "tv.example.invalid", 8765, "")
+        self.assertEqual(await client.pair("0123"), "example-key")
+        self.assertEqual(session.calls[0][2]["json"], {"pin": "0123"})
+        self.assertFalse(session.calls[0][2]["allow_redirects"])
+        self.assertNotIn("headers", session.calls[0][2])
+
+    async def test_pairing_failure_does_not_retry(self):
+        session = Session(403, {"error": "locked"})
+        with self.assertRaises(api.MidnightBeamPairingError) as error:
+            await api.MidnightBeamAPI(session, "tv.example.invalid", 8765, "").pair("9999")
+        self.assertEqual(error.exception.reason, "locked")
+        self.assertEqual(len(session.calls), 1)

@@ -1,1 +1,61 @@
-{"config":{"step":{"user":{"title":"Connect to MidnightBeam","description":"MidnightBeam for Home Assistant is an independent, unofficial integration built for the original MidnightBeam Android TV application created by MadeinTaly. Special thanks to MadeinTaly for developing and maintaining the original MidnightBeam project that makes this integration possible.","data":{"name":"Device name","host":"IP address or hostname","port":"Port","pairing_key":"Pairing key"}},"reauth_confirm":{"title":"Update pairing key","data":{"pairing_key":"Pairing key"}}},"error":{"invalid_auth":"The pairing key was rejected.","cannot_connect":"Could not connect to MidnightBeam."},"abort":{"already_configured":"This address is already configured.","reauth_successful":"Pairing key updated."}}}
+{
+  "config": {
+    "step": {
+      "reauth_confirm": {
+        "title": "Update pairing key",
+        "data": {
+          "pairing_key": "Pairing key"
+        }
+      },
+      "manual": {
+        "title": "Connect to MidnightBeam",
+        "description": "MidnightBeam for Home Assistant is an independent, unofficial integration built for the original MidnightBeam Android TV application created by MadeinTaly. Special thanks to MadeinTaly for developing and maintaining the original MidnightBeam project that makes this integration possible.",
+        "data": {
+          "name": "Device name",
+          "host": "IP address or hostname",
+          "port": "Port",
+          "pairing_key": "Pairing key"
+        }
+      },
+      "user": {
+        "title": "Add MidnightBeam",
+        "menu_options": {
+          "pin": "Pair with a four-digit code",
+          "qr_link": "Use a scanned QR link",
+          "manual": "Enter pairing key manually"
+        }
+      },
+      "pin": {
+        "title": "Pair with a code",
+        "description": "Open Pair a phone on your TV, then enter its four-digit code. Discovery suggestions appear separately in Devices and Services.",
+        "data": {
+          "name": "Device name",
+          "host": "IP address or hostname",
+          "port": "Port",
+          "pin": "Four-digit code"
+        }
+      },
+      "qr_link": {
+        "title": "Use a QR link",
+        "description": "Scan the TV QR code with your phone and paste the complete link here. It contains a secret pairing key.",
+        "data": {
+          "name": "Device name",
+          "pairing_link": "Scanned QR link"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The pairing key was rejected.",
+      "cannot_connect": "Could not connect to MidnightBeam.",
+      "invalid_pin_format": "Enter exactly four digits.",
+      "invalid_pin": "Incorrect code. Check the TV and try again.",
+      "pairing_closed": "Open the pairing screen on the TV.",
+      "pairing_locked": "Too many attempts. Reopen the pairing screen on the TV.",
+      "invalid_link": "This is not a valid MidnightBeam pairing link."
+    },
+    "abort": {
+      "already_configured": "This address is already configured.",
+      "reauth_successful": "Pairing key updated."
+    }
+  }
+}

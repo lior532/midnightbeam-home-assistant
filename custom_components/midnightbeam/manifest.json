@@ -1,1 +1,1 @@
-{"domain":"midnightbeam","name":"MidnightBeam","version":"0.1.0","config_flow":true,"dependencies":["frontend","http"],"documentation":"https://github.com/lior532/midnightbeam-home-assistant","codeowners":["@lior532"],"iot_class":"local_polling","requirements":[]}
+{"domain":"midnightbeam","name":"MidnightBeam","version":"0.2.0a0","config_flow":true,"dependencies":["frontend","http"],"zeroconf":[{"type":"_midnightbeam._tcp.local."}],"documentation":"https://github.com/lior532/midnightbeam-home-assistant","codeowners":["@lior532"],"iot_class":"local_polling","requirements":[]}

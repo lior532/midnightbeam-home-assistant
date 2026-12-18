@@ -32,6 +32,59 @@ src += '''
 class MidnightBeamCardEditor extends HTMLElement {
   setConfig(config){ this._config={...config}; this.render(); }
   set hass(hass){ this._hass=hass; if(!this._loaded) this.load(); }
+  disconnectedCallback(){ this.stopScan(); }
+  stopScan(){
+    this._scanning=false;
+    if(this._stream){ this._stream.getTracks().forEach(track=>track.stop()); this._stream=null; }
+    if(this._video) this._video.srcObject=null;
+  }
+  async scan(){
+    if(!this._hass?.user?.is_admin){this._message.textContent="Only a Home Assistant administrator can add a device.";return;}
+    if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !("BarcodeDetector" in window)){
+      this._message.textContent="Camera scanning is unavailable here. Scan with your phone camera and paste the link in the MidnightBeam integration setup.";return;
+    }
+    this.stopScan();
+    try {
+      const detector=new BarcodeDetector({formats:["qr_code"]});
+      this._stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+      if(!this.isConnected){this.stopScan();return;}
+      this._video.srcObject=this._stream; this._video.hidden=false; this._scanning=true;
+      await this._video.play();
+      this._message.textContent="Point the camera at the MidnightBeam QR code.";
+      while(this._scanning){
+        const codes=await detector.detect(this._video);
+        if(codes.length){
+          const link=codes[0].rawValue;
+          this.stopScan(); this._video.hidden=true;
+          await this.addFromLink(link); return;
+        }
+        await new Promise(resolve=>setTimeout(resolve,250));
+      }
+    } catch(e){
+      this.stopScan(); if(this._video) this._video.hidden=true;
+      this._message.textContent="Camera could not scan. Check camera permission or use the scanned-link option in integration setup.";
+    }
+  }
+  async addFromLink(link){
+    this._message.textContent="Pairing device...";
+    let flow;
+    try {
+      flow=await this._hass.callApi("POST","config/config_entries/flow",{handler:"midnightbeam"});
+      if(flow.type!=="menu") throw new Error("Unexpected setup step");
+      const path=`config/config_entries/flow/${encodeURIComponent(flow.flow_id)}`;
+      const form=await this._hass.callApi("POST",path,{next_step_id:"qr_link"});
+      if(form.type!=="form" || form.step_id!=="qr_link") throw new Error("Unexpected pairing form");
+      const result=await this._hass.callApi("POST",path,{name:"MidnightBeam",pairing_link:link});
+      if(result.type!=="create_entry") throw new Error("Pairing failed");
+      flow=null;
+      this._loaded=false; await this.load();
+      this._message.textContent="Device added. Select it above after it appears.";
+    } catch(e){
+      this._message.textContent="Pairing failed. Check the QR code, TV connection, and administrator permissions.";
+    } finally {
+      if(flow?.flow_id){try{await this._hass.callApi("DELETE",`config/config_entries/flow/${encodeURIComponent(flow.flow_id)}`);}catch(e){}}
+    }
+  }
   async load(){
     this._loaded=true;
     try { this._devices=(await this._hass.callWS({type:"config/device_registry/list"})).filter(d=>d.identifiers.some(i=>i[0]==="midnightbeam")); this.render(); }
@@ -39,6 +92,7 @@ class MidnightBeamCardEditor extends HTMLElement {
   }
   render(){
     if(!this._config) return;
+    this.stopScan();
     this.replaceChildren();
     const label=document.createElement("label"); label.textContent="MidnightBeam device";
     const select=document.createElement("select"); select.style.cssText="display:block;width:100%;padding:12px;margin:8px 0";
@@ -47,6 +101,12 @@ class MidnightBeamCardEditor extends HTMLElement {
     select.value=this._config.device_id||"";
     select.addEventListener("change",()=>{this._config={...this._config,device_id:select.value}; this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this._config},bubbles:true,composed:true}));});
     label.append(select); this.append(label);
+    const scan=document.createElement("button"); scan.type="button"; scan.textContent="Scan QR and add TV";
+    scan.style.cssText="padding:10px;margin:8px 0"; scan.addEventListener("click",()=>this.scan()); this.append(scan);
+    const cancel=document.createElement("button"); cancel.type="button"; cancel.textContent="Stop camera";
+    cancel.style.cssText="padding:10px;margin:8px"; cancel.addEventListener("click",()=>{this.stopScan();this._video.hidden=true;}); this.append(cancel);
+    this._video=document.createElement("video"); this._video.hidden=true; this._video.playsInline=true; this._video.muted=true; this._video.style.cssText="display:block;max-width:100%"; this.append(this._video);
+    this._message=document.createElement("div"); this._message.setAttribute("role","status"); this.append(this._message);
   }
 }
 if(!customElements.get("midnightbeam-card-editor")) customElements.define("midnightbeam-card-editor",MidnightBeamCardEditor);

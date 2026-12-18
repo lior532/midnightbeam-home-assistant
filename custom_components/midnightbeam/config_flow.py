@@ -3,12 +3,78 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers import selector
-from .api import MidnightBeamAPI, MidnightBeamAuthError, MidnightBeamError
+from .api import MidnightBeamAPI, MidnightBeamAuthError, MidnightBeamError, MidnightBeamPairingError
 from .const import CONF_KEY, DEFAULT_PORT, DOMAIN
+from .pairing import parse_pairing_link
 
 
 class MidnightBeamConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    async def async_step_user(self, user_input=None):
+        return self.async_show_menu(step_id="user", menu_options=["pin", "qr_link", "manual"])
+
+    def _address_exists(self, host, port):
+        return any(entry.data.get("host", "").lower() == host.lower() and entry.data.get("port") == port for entry in self._async_current_entries())
+
+    async def async_step_zeroconf(self, discovery_info):
+        """Offer pairing for a device advertised on the local network."""
+        host = str(discovery_info.host)
+        port = discovery_info.port or DEFAULT_PORT
+        if self._address_exists(host, port):
+            return self.async_abort(reason="already_configured")
+        self._discovered = {"host": host, "port": port, "name": discovery_info.name.split("._midnightbeam", 1)[0]}
+        self.context["title_placeholders"] = {"name": self._discovered["name"]}
+        return await self.async_step_pin()
+
+    async def async_step_pin(self, user_input=None):
+        errors = {}
+        discovered = getattr(self, "_discovered", {})
+        if user_input is not None:
+            host = user_input["host"].strip().lower()
+            port = user_input["port"]
+            if self._address_exists(host, port):
+                return self.async_abort(reason="already_configured")
+            pin = user_input["pin"]
+            if len(pin) != 4 or not pin.isascii() or not pin.isdigit():
+                errors["base"] = "invalid_pin_format"
+            else:
+                try:
+                    client = MidnightBeamAPI(async_get_clientsession(self.hass), host, port, "")
+                    key = await client.pair(pin)
+                    client.headers["X-Key"] = key
+                    await client.state()
+                except MidnightBeamPairingError as err:
+                    errors["base"] = {"pin": "invalid_pin", "closed": "pairing_closed", "locked": "pairing_locked"}.get(err.reason, "cannot_connect")
+                except (MidnightBeamError, ValueError):
+                    errors["base"] = "cannot_connect"
+                else:
+                    await self.async_set_unique_id(f"{host}:{port}")
+                    self._abort_if_unique_id_configured()
+                    return self.async_create_entry(title=user_input["name"], data={"name": user_input["name"], "host": host, "port": port, CONF_KEY: key})
+        schema = vol.Schema({vol.Required("name", default=discovered.get("name", "MidnightBeam")): str, vol.Required("host", default=discovered.get("host", "")): str, vol.Required("port", default=discovered.get("port", DEFAULT_PORT)): vol.All(vol.Coerce(int), vol.Range(min=1, max=65535)), vol.Required("pin"): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))})
+        return self.async_show_form(step_id="pin", data_schema=schema, errors=errors)
+
+    async def async_step_qr_link(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            try:
+                host, port, key = parse_pairing_link(user_input["pairing_link"])
+                if self._address_exists(host, port):
+                    return self.async_abort(reason="already_configured")
+                await MidnightBeamAPI(async_get_clientsession(self.hass), host, port, key).state()
+            except ValueError:
+                errors["base"] = "invalid_link"
+            except MidnightBeamAuthError:
+                errors["base"] = "invalid_auth"
+            except MidnightBeamError:
+                errors["base"] = "cannot_connect"
+            else:
+                await self.async_set_unique_id(f"{host}:{port}")
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(title=user_input["name"], data={"name": user_input["name"], "host": host, "port": port, CONF_KEY: key})
+        schema = vol.Schema({vol.Required("name", default="MidnightBeam"): str, vol.Required("pairing_link"): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))})
+        return self.async_show_form(step_id="qr_link", data_schema=schema, errors=errors)
 
     async def async_step_reauth(self, entry_data):
         self._reauth_entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
@@ -29,7 +95,7 @@ class MidnightBeamConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         schema = vol.Schema({vol.Required(CONF_KEY): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))})
         return self.async_show_form(step_id="reauth_confirm", data_schema=schema, errors=errors)
 
-    async def async_step_user(self, user_input=None):
+    async def async_step_manual(self, user_input=None):
         errors = {}
         if user_input is not None:
             host = user_input["host"].strip().lower()
@@ -45,4 +111,4 @@ class MidnightBeamConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 return self.async_create_entry(title=user_input["name"], data=user_input)
         schema = vol.Schema({vol.Required("name", default="MidnightBeam"): str, vol.Required("host"): str, vol.Required("port", default=DEFAULT_PORT): vol.All(vol.Coerce(int), vol.Range(min=1, max=65535)), vol.Required(CONF_KEY): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))})
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+        return self.async_show_form(step_id="manual", data_schema=schema, errors=errors)

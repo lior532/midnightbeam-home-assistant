@@ -4,6 +4,21 @@
 
 The user requested implementation after the audit. A local prototype now has manual configuration, reauthentication, an async REST client, a shared polling coordinator, three numbers and a filter switch per config entry, a bundled card with device selector and per-entry preset action, and redacted diagnostics. It is not production-ready and has not been loaded into Home Assistant.
 
+The original MidnightBeam icon and its upstream MIT license are prepared locally in the integration's brand directory for a future update. The Home Assistant UI appearance has not been tested, and this change is not yet published.
+
+## Initial real-device feedback
+
+- The user installed the alpha integration, added a TV and confirmed the native controls work.
+- The user reported that a 57% setting in Home Assistant appeared as 55% in the TV interface. Upstream source shows its TV slider displays in 5% increments, but the actual API state for this case has not been checked.
+- After refreshing the browser, the MidnightBeam card appeared in the card picker. Card device selection, controls and presets have not yet been confirmed by the user.
+- Multi-TV isolation, reconnection, HACS update behavior and real-device automated scenarios are not yet verified.
+
+## Pairing development (local, unpublished)
+
+- Added a four-digit PIN exchange, manual host fallback, mDNS discovery registration and clear PIN/closed/locked errors. The PIN is sent once per user submission and never retried automatically.
+- Added a configuration flow that accepts a QR link scanned externally and extracts host, port and key without storing the link itself. The card editor also offers camera-based QR scanning for administrators in secure contexts with BarcodeDetector support; unsupported browsers use the external scan and paste flow. The scanned link is sent transiently to the server config flow and is not stored in card configuration.
+- Eight mocked API and QR-parser tests and the JavaScript config-flow simulation passed. Camera scanning, pairing, discovery and the configuration UI have not been tested in Home Assistant or with a television. Address-based duplicate detection and DHCP changes remain limitations.
+
 Address-based duplicate detection does not follow DHCP changes or detect the same TV at different addresses. API limits and auth behavior still need source and hardware verification. Discovery, reconfiguration, editor display options, runtime integration tests and full documentation are pending. `hacs.json` is present but HACS installation is untested.
 
 Validation: Python compilation, JavaScript syntax check and JSON parsing passed. Four mocked API tests passed (authentication, malformed state, redirects and device-specific command target). No Home Assistant runtime, HACS, card interaction, discovery, or hardware tests have been performed. No release has been published.

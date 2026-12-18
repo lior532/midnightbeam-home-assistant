@@ -12,7 +12,7 @@ from .coordinator import MidnightBeamCoordinator
 
 async def async_setup(hass, config):
     await hass.http.async_register_static_paths([StaticPathConfig("/midnightbeam/card.js", str(Path(__file__).parent / "frontend" / "midnightbeam-card.js"), False)])
-    add_extra_js_url(hass, "/midnightbeam/card.js?v=0.1.0")
+    add_extra_js_url(hass, "/midnightbeam/card.js?v=0.2.0a0")
 
     async def apply_preset(call):
         entry = hass.config_entries.async_get_entry(call.data["entry_id"])
