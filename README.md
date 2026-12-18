@@ -22,7 +22,7 @@ The prototype identifies devices by host and port, so a changed address or two d
 
 Open **Phone remote → Pair a phone** on the TV. MidnightBeam can be suggested via mDNS under Devices & Services; select the discovered device and enter its four-digit code. Alternatively choose manual PIN pairing or paste the link obtained by scanning the TV's QR code. Do not share the link: it includes the pairing key.
 
-The card editor also has **Scan QR and add TV** for Home Assistant administrators. It requests camera access only after the button is pressed and uses the browser's BarcodeDetector API; it requires a secure context and browser support. If unavailable, scan with a phone and use the scanned-link option in integration setup. The QR link is passed transiently to the server-side configuration flow and is not saved in the card configuration. Camera scanning, discovery and PIN pairing have not yet been tested in Home Assistant or with physical hardware.
+Integration setup includes **Scan QR code with camera**, which opens a camera screen as part of setup. The card editor also offers **Scan QR and add TV** for administrators. Camera access is requested only after the user starts the camera. Scanning requires HTTPS and browser BarcodeDetector support; if unavailable, use PIN pairing. The QR link is passed transiently to the server-side configuration flow and is not saved in the card configuration. Camera scanning, discovery and PIN pairing have not yet been tested in Home Assistant or with physical hardware.
 
 ## Licensing
 

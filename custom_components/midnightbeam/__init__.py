@@ -8,11 +8,18 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import MidnightBeamAPI
 from .const import CONF_KEY, DOMAIN, PLATFORMS
 from .coordinator import MidnightBeamCoordinator
+from .qr_view import MidnightBeamScanView
+from .scan_session import ScanSessions
 
 
 async def async_setup(hass, config):
-    await hass.http.async_register_static_paths([StaticPathConfig("/midnightbeam/card.js", str(Path(__file__).parent / "frontend" / "midnightbeam-card.js"), False)])
-    add_extra_js_url(hass, "/midnightbeam/card.js?v=0.2.0")
+    await hass.http.async_register_static_paths([
+        StaticPathConfig("/midnightbeam/card.js", str(Path(__file__).parent / "frontend" / "midnightbeam-card.js"), False),
+        StaticPathConfig("/midnightbeam/scan.html", str(Path(__file__).parent / "frontend" / "scan.html"), False),
+    ])
+    hass.data.setdefault(DOMAIN, {})["scan_sessions"] = ScanSessions()
+    hass.http.register_view(MidnightBeamScanView())
+    add_extra_js_url(hass, "/midnightbeam/card.js?v=0.2.1")
 
     async def apply_preset(call):
         entry = hass.config_entries.async_get_entry(call.data["entry_id"])

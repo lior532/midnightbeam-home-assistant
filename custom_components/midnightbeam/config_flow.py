@@ -3,6 +3,8 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers import selector
+from homeassistant.helpers.network import NoURLAvailableError, get_url
+from homeassistant.setup import async_setup_component
 from .api import MidnightBeamAPI, MidnightBeamAuthError, MidnightBeamError, MidnightBeamPairingError
 from .const import CONF_KEY, DEFAULT_PORT, DOMAIN
 from .pairing import parse_pairing_link
@@ -12,7 +14,26 @@ class MidnightBeamConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
-        return self.async_show_menu(step_id="user", menu_options=["pin", "qr_link", "manual"])
+        return self.async_show_menu(step_id="user", menu_options=["pin", "qr_scan", "qr_link", "manual"])
+
+    async def async_step_qr_scan(self, user_input=None):
+        """Open a temporary camera page as part of the configuration flow."""
+        if user_input is not None:
+            self._scanned_link = user_input.get("pairing_link", "")
+            return self.async_external_step_done(next_step_id="qr_finish")
+        if not await async_setup_component(self.hass, DOMAIN, {}):
+            return self.async_abort(reason="scan_unavailable")
+        try:
+            base_url = get_url(self.hass, prefer_external=True, require_ssl=True)
+        except NoURLAvailableError:
+            return self.async_abort(reason="scan_requires_https")
+        token = self.hass.data[DOMAIN]["scan_sessions"].issue(self.flow_id)
+        return self.async_external_step(step_id="qr_scan", url=f"{base_url}/midnightbeam/scan.html#{token}")
+
+    async def async_step_qr_finish(self, user_input=None):
+        link = getattr(self, "_scanned_link", "")
+        self._scanned_link = ""
+        return await self.async_step_qr_link({"name": "MidnightBeam", "pairing_link": link})
 
     def _address_exists(self, host, port):
         return any(entry.data.get("host", "").lower() == host.lower() and entry.data.get("port") == port for entry in self._async_current_entries())

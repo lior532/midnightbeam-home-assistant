@@ -22,7 +22,8 @@
         "menu_options": {
           "pin": "Pair with a four-digit code",
           "qr_link": "Use a scanned QR link",
-          "manual": "Enter pairing key manually"
+          "manual": "Enter pairing key manually",
+          "qr_scan": "Scan QR code with camera"
         }
       },
       "pin": {
@@ -42,6 +43,10 @@
           "name": "Device name",
           "pairing_link": "Scanned QR link"
         }
+      },
+      "qr_scan": {
+        "title": "Scan the TV QR code",
+        "description": "Open the camera screen, scan the QR code shown by MidnightBeam on the TV, then return here."
       }
     },
     "error": {
@@ -55,7 +60,9 @@
     },
     "abort": {
       "already_configured": "This address is already configured.",
-      "reauth_successful": "Pairing key updated."
+      "reauth_successful": "Pairing key updated.",
+      "scan_unavailable": "The QR scanner could not be started.",
+      "scan_requires_https": "Camera pairing requires an HTTPS address configured in Home Assistant."
     }
   }
 }

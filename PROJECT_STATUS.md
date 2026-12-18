@@ -11,6 +11,7 @@ The original MidnightBeam icon and its upstream MIT license are included in the 
 - The user installed the alpha integration, added a TV and confirmed the native controls work.
 - The user reported that a 57% setting in Home Assistant appeared as 55% in the TV interface. Upstream source shows its TV slider displays in 5% increments, but the actual API state for this case has not been checked.
 - After refreshing the browser, the MidnightBeam card appeared in the card picker. Card device selection, controls and presets have not yet been confirmed by the user.
+- The user attempted QR pairing from integration setup and found only a paste field. A camera-enabled setup flow has now been developed locally but has not been published or verified on the user's device.
 - Multi-TV isolation, reconnection, HACS update behavior and real-device automated scenarios are not yet verified.
 
 ## Pairing development
@@ -19,9 +20,14 @@ The original MidnightBeam icon and its upstream MIT license are included in the 
 - Added a configuration flow that accepts a QR link scanned externally and extracts host, port and key without storing the link itself. The card editor also offers camera-based QR scanning for administrators in secure contexts with BarcodeDetector support; unsupported browsers use the external scan and paste flow. The scanned link is sent transiently to the server config flow and is not stored in card configuration.
 - Eight mocked API and QR-parser tests and the JavaScript config-flow simulation passed. Camera scanning, pairing, discovery and the configuration UI have not been tested in Home Assistant or with a television. Address-based duplicate detection and DHCP changes remain limitations.
 
+## Scanner inside integration setup
+
+- Added an external camera step accessible from the integration setup menu. It uses an expiring, single-use capability to associate a scan with the initiating flow, without placing the pairing link in the URL. The scanner requires a secure context and browser BarcodeDetector support.
+- Fourteen local Python tests, simulated scanner flows and JavaScript syntax checks passed. The callback is unauthenticated but requires an expiring, single-use capability. The external flow, callback, camera and Home Assistant Companion behavior remain unverified on real hardware.
+
 Address-based duplicate detection does not follow DHCP changes or detect the same TV at different addresses. API limits and auth behavior still need source and hardware verification. Discovery, reconfiguration, editor display options, runtime integration tests and full documentation are pending. `hacs.json` is present but HACS installation is untested.
 
-Validation: Python compilation, JavaScript syntax check and JSON parsing passed. Four mocked API tests passed (authentication, malformed state, redirects and device-specific command target). No Home Assistant runtime, HACS, card interaction, discovery, or hardware tests have been performed. No release has been published.
+Validation: Python compilation, JavaScript syntax check and JSON parsing passed. Initial native controls were confirmed by the user on one TV; subsequent scanner and discovery changes remain unverified on Home Assistant and hardware.
 
 Pre-publication audit: Gitleaks found no secrets in the working files or the two existing commits; Bandit reported no findings. The original local test environment's aiohttp 3.13.5 has known vulnerabilities and is not a valid target baseline. The official Home Assistant Core 2026.12.2 manifest pins aiohttp 3.14.5 and yarl 1.25.1; pip-audit reported no known vulnerabilities in those two pinned versions. This derives from the official manifest and does not inspect the user's server directly. HTTP redirects were disabled to protect the pairing header. Tests use mocks and do not establish production safety.
 
@@ -61,4 +67,4 @@ One config entry and async API client per television, with a coordinator sharing
 
 ## Tests and limitations
 
-Four mocked API tests passed. No tests have been run in Home Assistant or on hardware. No existing source files were modified. No release has been published. The installed MidnightBeam version is not yet known.
+The user confirmed initial native controls on one TV. The new camera flow has only been simulated locally and has not been tested in Home Assistant or on hardware. The installed MidnightBeam version is not yet known.
