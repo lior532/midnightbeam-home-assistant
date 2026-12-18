@@ -8,6 +8,14 @@ Special thanks to MadeinTaly for developing and maintaining the original Midnigh
 
 **Original project:** [MadeinTaly/midnightbeam](https://github.com/MadeinTaly/midnightbeam). This integration is not affiliated with or endorsed by its developer.
 
+## Card preview
+
+The screenshot and animation show the card in a local demonstration with simulated values and placeholder icons. The current card interface shown here is in Hebrew; the screen preview is an illustration, not a live TV picture.
+
+![MidnightBeam card screenshot in a local demonstration](docs/images/card-demo.png)
+
+![Animated demonstration of the MidnightBeam card controls](docs/images/card-demo.gif)
+
 ## Install and set up
 
 **1. Install with HACS** — opens this custom repository in HACS. Select **Download** there; the button does not install it automatically.

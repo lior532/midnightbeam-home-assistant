@@ -19,6 +19,7 @@ The original MidnightBeam icon and its upstream MIT license are included in the 
 - Expanded the English README with installation and setup buttons, prerequisites, pairing, card usage, limitations, privacy and attribution.
 - The HACS button opens the custom repository; a separate My Home Assistant button starts setup after installation and restart. Documentation is in English.
 - Links follow the documented My Home Assistant formats. Actual redirection, HACS installation and the scanner fix have not been verified end-to-end in the user's instance.
+- Added a screenshot and animated GIF captured from the card in a local demonstration using simulated values and placeholder icons. These do not show the user's Home Assistant instance or a live television.
 
 ## Pairing development
 
