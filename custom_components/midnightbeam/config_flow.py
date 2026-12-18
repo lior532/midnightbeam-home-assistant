@@ -3,11 +3,13 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers import selector
+from homeassistant.helpers.http import current_request
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.setup import async_setup_component
 from .api import MidnightBeamAPI, MidnightBeamAuthError, MidnightBeamError, MidnightBeamPairingError
 from .const import CONF_KEY, DEFAULT_PORT, DOMAIN
 from .pairing import parse_pairing_link
+from .frontend_url import https_frontend_origin
 
 
 class MidnightBeamConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -23,10 +25,15 @@ class MidnightBeamConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_external_step_done(next_step_id="qr_finish")
         if not await async_setup_component(self.hass, DOMAIN, {}):
             return self.async_abort(reason="scan_unavailable")
-        try:
-            base_url = get_url(self.hass, prefer_external=True, require_ssl=True)
-        except NoURLAvailableError:
-            return self.async_abort(reason="scan_requires_https")
+        request = current_request.get()
+        base_url = None
+        if request is not None:
+            base_url = https_frontend_origin(request.headers.get("HA-Frontend-Base"), request.headers.get("Origin"))
+        if base_url is None:
+            try:
+                base_url = get_url(self.hass, prefer_external=True, require_ssl=True)
+            except NoURLAvailableError:
+                return self.async_abort(reason="scan_requires_https")
         token = self.hass.data[DOMAIN]["scan_sessions"].issue(self.flow_id)
         return self.async_external_step(step_id="qr_scan", url=f"{base_url}/midnightbeam/scan.html#{token}")
 

@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "הוספת MidnightBeam",
+        "menu_options": {
+          "pin": "צימוד באמצעות קוד בן ארבע ספרות",
+          "qr_scan": "סריקת קוד QR באמצעות המצלמה",
+          "qr_link": "שימוש בקישור QR שנסרק",
+          "manual": "הזנת מפתח צימוד ידנית"
+        }
+      },
+      "qr_scan": {
+        "title": "סריקת קוד ה־QR של הטלוויזיה",
+        "description": "פתחו את מסך המצלמה וסרקו את קוד ה־QR שמוצג באפליקציית MidnightBeam בטלוויזיה. לאחר מכן חזרו למסך זה."
+      },
+      "pin": {
+        "title": "צימוד באמצעות קוד",
+        "description": "פתחו בטלוויזיה את מסך Pair a phone והזינו את הקוד בן ארבע הספרות. מכשירים שהתגלו יופיעו בנפרד במסך מכשירים ושירותים.",
+        "data": {"name": "שם המכשיר", "host": "כתובת IP או שם מארח", "port": "פורט", "pin": "קוד בן ארבע ספרות"}
+      },
+      "qr_link": {
+        "title": "שימוש בקישור QR",
+        "description": "הקישור מכיל מפתח צימוד סודי. אם בחרתם באפשרות זו, הדביקו כאן את הקישור המלא שנסרק.",
+        "data": {"name": "שם המכשיר", "pairing_link": "קישור QR שנסרק"}
+      },
+      "manual": {
+        "title": "חיבור ל־MidnightBeam",
+        "description": "זוהי אינטגרציה עצמאית ולא רשמית לאפליקציית MidnightBeam המקורית שיצר MadeinTaly. תודה מיוחדת ל־MadeinTaly ולתורמי הפרויקט המקורי.",
+        "data": {"name": "שם המכשיר", "host": "כתובת IP או שם מארח", "port": "פורט", "pairing_key": "מפתח צימוד"}
+      },
+      "reauth_confirm": {"title": "עדכון מפתח צימוד", "data": {"pairing_key": "מפתח צימוד"}}
+    },
+    "error": {
+      "invalid_auth": "מפתח הצימוד נדחה.",
+      "cannot_connect": "לא ניתן להתחבר ל־MidnightBeam.",
+      "invalid_pin_format": "יש להזין ארבע ספרות בדיוק.",
+      "invalid_pin": "הקוד שגוי. בדקו את הטלוויזיה ונסו שוב.",
+      "pairing_closed": "פתחו את מסך הצימוד בטלוויזיה.",
+      "pairing_locked": "בוצעו יותר מדי ניסיונות. פתחו מחדש את מסך הצימוד בטלוויזיה.",
+      "invalid_link": "זה אינו קישור צימוד תקין של MidnightBeam."
+    },
+    "abort": {
+      "already_configured": "הכתובת כבר מוגדרת.",
+      "reauth_successful": "מפתח הצימוד עודכן.",
+      "scan_unavailable": "לא ניתן להפעיל את סורק ה־QR.",
+      "scan_requires_https": "סריקה באמצעות מצלמה דורשת גישה ל־Home Assistant בכתובת HTTPS."
+    }
+  }
+}

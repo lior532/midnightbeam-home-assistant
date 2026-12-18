@@ -2,8 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const html = fs.readFileSync('custom_components/midnightbeam/frontend/scan.html', 'utf8');
-const js = html.split('<script>')[1].split('</script>')[0];
+const js = fs.readFileSync('custom_components/midnightbeam/frontend/scan.js', 'utf8');
 const events = {};
 const elements = Object.fromEntries(['start', 'stop', 'video', 'status'].map(id => [id, {
   addEventListener: (name, cb) => { events[id + ':' + name] = cb; },

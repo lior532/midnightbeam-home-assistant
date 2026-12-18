@@ -24,6 +24,7 @@ The original MidnightBeam icon and its upstream MIT license are included in the 
 
 - Added an external camera step accessible from the integration setup menu. It uses an expiring, single-use capability to associate a scan with the initiating flow, without placing the pairing link in the URL. The scanner requires a secure context and browser BarcodeDetector support.
 - Fourteen local Python tests, simulated scanner flows and JavaScript syntax checks passed. The callback is unauthenticated but requires an expiring, single-use capability. The external flow, callback, camera and Home Assistant Companion behavior remain unverified on real hardware.
+- User reported that v0.2.1 aborts before opening the camera with scan_requires_https, while Hebrew menu labels are missing. A local fix uses and validates the current frontend HTTPS origin, adds Hebrew translations, and serves scanner JavaScript separately. Sixteen local Python tests and a simulated camera flow pass. The fix is not yet tested on the user's server or phone.
 
 Address-based duplicate detection does not follow DHCP changes or detect the same TV at different addresses. API limits and auth behavior still need source and hardware verification. Discovery, reconfiguration, editor display options, runtime integration tests and full documentation are pending. `hacs.json` is present but HACS installation is untested.
 
