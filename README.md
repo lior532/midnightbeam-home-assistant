@@ -72,6 +72,17 @@ To add the card, edit a dashboard, select **Add card**, search for **MidnightBea
 
 The card includes Day, Evening and Night presets. They target the selected configuration entry and enable the filter. Camera pairing is also offered from the card editor to administrators where supported. The card and these newer pairing features require further testing on real devices.
 
+### Manual card YAML
+
+The visual editor is the recommended way to select a TV. If you prefer a manual card, replace the placeholder with the Home Assistant **device ID** of the MidnightBeam device:
+
+```yaml
+type: custom:midnightbeam-card
+device_id: YOUR_MIDNIGHTBEAM_DEVICE_ID
+```
+
+The device ID can be found at the end of the device page URL in Home Assistant. It is a Home Assistant device identifier, not the TV's IP address, pairing key, entity ID or integration entry ID. Do not publish your actual device ID in issues or screenshots. The card's visual editor fills this value automatically when you select a device.
+
 ### Multiple TVs
 
 Add a separate integration entry for each TV, then select the appropriate device in each card. Duplicate detection currently uses host and port: a changed address or a second hostname for the same device may create a duplicate. Automatic address updates and reconfiguration are not implemented. Independent operation of multiple physical TVs has not yet been verified.
