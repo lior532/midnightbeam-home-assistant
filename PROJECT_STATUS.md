@@ -14,6 +14,12 @@ The original MidnightBeam icon and its upstream MIT license are included in the 
 - The user attempted QR pairing from integration setup and found only a paste field. A camera-enabled setup flow has now been developed locally but has not been published or verified on the user's device.
 - Multi-TV isolation, reconnection, HACS update behavior and real-device automated scenarios are not yet verified.
 
+## Documentation update
+
+- Expanded the English README with installation and setup buttons, prerequisites, pairing, card usage, limitations, privacy and attribution.
+- The HACS button opens the custom repository; a separate My Home Assistant button starts setup after installation and restart. Documentation is in English.
+- Links follow the documented My Home Assistant formats. Actual redirection, HACS installation and the scanner fix have not been verified end-to-end in the user's instance.
+
 ## Pairing development
 
 - Added a four-digit PIN exchange, manual host fallback, mDNS discovery registration and clear PIN/closed/locked errors. The PIN is sent once per user submission and never retried automatically.
